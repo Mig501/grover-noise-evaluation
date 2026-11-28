@@ -11,6 +11,7 @@
 \usepackage[a4paper,margin=2.6cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{float}
 \usepackage{array}
 \usepackage{xcolor}
 \usepackage{hyperref}
@@ -32,7 +33,7 @@ El algoritmo de Grover, presentado por Lov K. Grover en 1996, constituye uno de 
 
 La presencia de ruido es, por tanto, un factor determinante para la utilidad práctica de la búsqueda cuántica. Los errores en las operaciones, la pérdida de coherencia, las perturbaciones sistemáticas y las imperfecciones de medida pueden modificar la evolución del estado y disminuir la probabilidad de obtener la solución marcada. Desde finales de la década de 1990 se han desarrollado modelos analíticos, estudios numéricos y demostraciones en procesadores cuánticos para analizar estos efectos \cite{pablonorman1999,salas2008,cohn2016,pokharel2024}.
 
-La literatura ha evolucionado desde el estudio de perturbaciones individuales hacia comparaciones de canales de ruido, estimaciones de umbrales de tolerancia y técnicas de mejora del rendimiento. Un aspecto especialmente relevante es la posible diferencia entre el número de iteraciones que maximiza la probabilidad de éxito en ausencia de ruido y el que resulta conveniente cuando los errores se acumulan \cite{cohn2016,leng2025}.
+La literatura ha evolucionado desde el estudio de perturbaciones individuales hacia límites teóricos para oráculos imperfectos, análisis de ruido espacial o temporalmente localizado, comparaciones entre canales y técnicas de mitigación. Estos enfoques no son directamente intercambiables: un fallo del oráculo como caja negra, un canal de fase aplicado solo a parte del registro y un error de lectura final plantean problemas distintos \cite{shenvi2003,regev2008,reitzner2019,mandal2023}. Un aspecto especialmente relevante es la posible diferencia entre el número de iteraciones que maximiza la probabilidad de éxito en ausencia de ruido y el que resulta conveniente cuando los errores se acumulan \cite{cohn2016,leng2025}.
 
 \section{Fundamentos teóricos de la búsqueda de Grover}
 
@@ -80,15 +81,33 @@ El canal despolarizante aproxima el estado a una mezcla uniforme. Para un sistem
 
 La ecuación representa una interpolación entre el estado original y el estado completamente mezclado. Resulta importante diferenciar entre un \emph{canal global}, aplicado conjuntamente a todo el registro, y canales \emph{locales}, aplicados a qubits individuales. La localización de los errores y el momento en que se insertan en el circuito afectan a las conclusiones obtenidas sobre su tolerancia \cite{cohn2016}.
 
+\subsection{Equivalencia de canales despolarizantes entre simuladores}
+
+La implementación de un canal despolarizante puede utilizar distintas convenciones matemáticas y parámetros, incluso cuando describe el mismo proceso físico. Bravo-Montes y colaboradores examinaron esta cuestión al comparar los modelos de ruido disponibles en Qiskit y Qaptiva: el primero formula la despolarización como una mezcla de la matriz de densidad con la identidad, mientras que el segundo emplea una representación basada en matrices de Pauli \cite{bravomontes2024}. Esta diferencia de formulación no implica necesariamente canales físicos distintos, pero impide comparar directamente sus parámetros numéricos sin precisar la convención utilizada.
+
+Para un qubit, el canal de la ecuación~\eqref{eq:despolarizante} puede escribirse también como una mezcla uniforme de errores de Pauli no triviales:
+
+\begin{equation}
+    \mathcal{D}_{p}^{\mathrm{Pauli}}(\rho)
+    =(1-p)\rho+\frac{p}{3}\bigl(X\rho X+Y\rho Y+Z\rho Z\bigr).
+    \label{eq:despolarizante_pauli}
+\end{equation}
+
+Cuando $p$ representa exactamente la probabilidad total de aplicar $X$, $Y$ o $Z$ con igual peso, ambas ecuaciones son equivalentes si $\lambda=4p/3$. Esta relación es específica de esa definición del canal de \emph{un} qubit; no debe aplicarse sin comprobación a otras parametrizaciones o a canales de varios qubits. Para reproducir una simulación entre plataformas también deben coincidir las puertas afectadas, la posición de los errores y el tratamiento de posibles correlaciones entre qubits \cite{bravomontes2024}.
+
 \subsection{Errores de Pauli y decoherencia}
 
 Los modelos \emph{bit-flip}, \emph{phase-flip} y \emph{bit-phase-flip} representan perturbaciones relacionadas, respectivamente, con las operaciones de Pauli $X$, $Z$ e $Y$. Aunque sus efectos pueden parecer similares cuando se observan únicamente probabilidades finales, difieren en la forma en que alteran las fases, las poblaciones de los estados y la interferencia cuántica. Ijaz y Faryad compararon explícitamente estas tres familias con el ruido despolarizante al estudiar variantes de Grover de pocos qubits \cite{ijaz2023}.
 
-Otros modelos habituales son el \emph{amortiguamiento de amplitud}, asociado a procesos de relajación energética, y el \emph{amortiguamiento de fase}, que reduce las coherencias sin exigir la misma evolución de poblaciones. Los errores coherentes de control, por su parte, pueden introducir desviaciones sistemáticas en las rotaciones implementadas. Una revisión analítica reciente examina conjuntamente varios de estos mecanismos y señala que su efecto depende también de la etapa de la búsqueda en la que aparecen \cite{khan2026}.
+Otros modelos habituales son el \emph{amortiguamiento de amplitud}, asociado a procesos de relajación energética, y el \emph{amortiguamiento de fase}, que reduce las coherencias sin exigir la misma evolución de poblaciones. En hardware cuántico, los tiempos característicos $T_1$ y $T_2$ se utilizan, respectivamente, para cuantificar la relajación energética y la pérdida de coherencia transversal; su traducción a un canal aplicado a una puerta requiere tener en cuenta la duración de dicha operación y las hipótesis dinámicas. Los errores coherentes de control, por su parte, pueden introducir desviaciones sistemáticas en las rotaciones implementadas. Una prepublicación reciente examina conjuntamente varios de estos mecanismos y señala que su efecto depende también de la etapa de la búsqueda en la que aparecen \cite{khan2026}.
+
+Una distinción importante es que la despolarización no equivale a una simple inversión de bit, ni el desfase a una pérdida uniforme de probabilidad. Un error de fase puede modificar la interferencia sin alterar de inmediato las probabilidades de medida en la base computacional, mientras que la relajación puede favorecer ciertas poblaciones. La elección del canal debe basarse en el mecanismo que se desea representar y en qué partes del circuito queda expuesto a él. La comparación entre canales de Pauli y despolarizantes de Ijaz y Faryad constituye un ejemplo de cómo una misma tarea de búsqueda puede responder de modo distinto a estos mecanismos \cite{ijaz2023}.
 
 \subsection{Errores de lectura}
 
-Los errores de lectura corresponden a una asignación incorrecta del resultado clásico de la medida. A diferencia de los canales que alteran el estado durante el cálculo, un error de lectura introducido exclusivamente al final modifica la distribución observada, sin perturbar la evolución previa del circuito. Los estudios experimentales distinguen estos errores de los errores de puerta y evalúan de manera específica su mitigación \cite{pokharel2024}. Por ello, las conclusiones sobre acumulación de errores a lo largo de las iteraciones no son directamente transferibles a los modelos que solo afectan a la medición.
+Los errores de lectura corresponden a una asignación incorrecta del resultado clásico de la medida. A diferencia de los canales que alteran el estado durante el cálculo, un error de lectura introducido exclusivamente al final modifica la distribución observada, sin perturbar la evolución previa del circuito. Para un qubit, se puede describir mediante una matriz estocástica de asignación $R_{ij}=P(\text{registrar }j\mid\text{resultado ideal }i)$, con $\sum_j R_{ij}=1$. Una distribución ideal sobre resultados $i$ se transforma en una distribución observada de acuerdo con dichas probabilidades condicionales. Cuando los errores de distintos qubits son independientes, el canal de lectura conjunto se obtiene a partir de los canales individuales; la presencia de correlaciones exige un modelo más general.
+
+Kumar, Kumar y Singh investigaron la mitigación de errores de medición en circuitos de Grover de hasta cuatro qubits, comparando los resultados obtenidos antes y después de aplicar el procedimiento de corrección estadística \cite{kumar2022}. La estimación de una matriz de asignación permite, en principio, compensar sesgos sistemáticos en las frecuencias observadas; sin embargo, no restaura por sí misma las coherencias perdidas durante las operaciones cuánticas. Además, su calibración introduce costes adicionales y la inversión de matrices mal condicionadas puede amplificar la incertidumbre estadística. Pokharel y Lidar encontraron asimismo que la mitigación de lectura debía complementarse con técnicas de supresión de otros errores en sus pruebas más exigentes \cite{pokharel2024}.
 
 \section{Evolución de las investigaciones sobre Grover con ruido}
 
@@ -97,6 +116,19 @@ Los errores de lectura corresponden a una asignación incorrecta del resultado c
 Pablo-Norman y Ruiz-Altaba analizaron en 1999 el efecto de perturbaciones gaussianas aleatorias introducidas durante las etapas del algoritmo. El trabajo estudió la relación entre la magnitud del ruido admisible, el tamaño del espacio de búsqueda y la probabilidad de localizar el objetivo, estableciendo uno de los primeros análisis sistemáticos de la robustez de Grover sin corrección cuántica de errores \cite{pablonorman1999}.
 
 Posteriormente, Salas investigó numéricamente el efecto de un canal despolarizante asociado tanto a la evolución de los qubits como a la aplicación de puertas. Sus resultados mostraron un amortiguamiento aproximadamente exponencial de los máximos sucesivos de probabilidad y una disminución de la tolerancia al error conforme aumenta el tamaño del problema. El autor obtuvo umbrales concretos para el modelo considerado; dichos valores no deben extrapolarse sin más a otros modelos o arquitecturas \cite{salas2008}.
+
+\subsection{Oráculos imperfectos y límites de la ventaja cuántica}
+
+Shenvi, Brown y Whaley analizaron en 2003 la sensibilidad de Grover a errores de fase aleatorios en el oráculo, tanto en la versión de tiempo discreto como en la de tiempo continuo. En el modelo estudiado, mostraron que para conservar la robustez asintótica de la búsqueda sin corrección de errores la magnitud del error de fase debe disminuir con el tamaño del espacio de búsqueda, con una escala característica $O(N^{-1/4})$ \cite{shenvi2003}. Este resultado vincula la precisión requerida en el oráculo con el tamaño del problema, pero no equivale a un umbral universal para cualquier canal despolarizante.
+
+Regev y Schiff demostraron posteriormente un resultado de imposibilidad para un oráculo probabilísticamente defectuoso. Su definición supone que, en cada consulta, el oráculo ideal actúa con probabilidad $1-p$, mientras que con probabilidad $p$ se aplica la identidad:
+
+\begin{equation}
+    \mathcal{O}_{p}(\rho)=(1-p)\,O\rho O^{\dagger}+p\rho.
+    \label{eq:oraculo_defectuoso}
+\end{equation}
+
+En el modelo de oráculo de caja negra, para cualquier probabilidad constante $p>0$, los autores obtuvieron una cota inferior de $\Omega(N)$ consultas para resolver la búsqueda con probabilidad de éxito suficiente, eliminando la aceleración cuadrática \cite{regev2008}. Esta conclusión requiere una interpretación cuidadosa: no demuestra que toda implementación de Grover con puertas ruidosas pierda necesariamente su ventaja, ni excluye estrategias de tolerancia a fallos cuando el oráculo se dispone como circuito accesible y corregible. Tampoco debe confundirse el oráculo que ocasionalmente no actúa con un canal despolarizante aplicado al registro entero.
 
 \subsection{Despolarización global frente a local}
 
@@ -115,13 +147,34 @@ Este resultado permite separar la contribución de la evolución ideal, atenuada
 
 La misma investigación muestra que el máximo inicial de probabilidad puede desplazarse hacia números menores de iteraciones cuando aumenta la despolarización. Esta conclusión relaciona de forma directa la acumulación de errores con la elección del momento en el que se detiene el algoritmo \cite{cohn2016}.
 
+\subsection{Desfase localizado y ruido con memoria}
+
+Reitzner y Hillery estudiaron en 2019 el comportamiento de Grover bajo \emph{dephasing} parcial localizado en un subconjunto del espacio de búsqueda, en lugar de presuponer que todo el registro sufre idéntico deterioro \cite{reitzner2019}. Para el modelo considerado encontraron que, si el subconjunto afectado tiene tamaño $k$ mucho menor que $N$, el objetivo no se encuentra entre los estados afectados y se cumple la condición $kp\ll\sqrt{N}$, puede mantenerse la ventaja cuadrática. Si el estado marcado está afectado, la conservación de la ventaja exige restricciones más severas sobre la tasa de desfase. El trabajo ilustra que la extensión espacial del ruido y su relación con el objetivo pueden ser tan importantes como su intensidad nominal.
+
+Mandal, Ghoshal, Srivastava y Sen analizaron en 2023 un modelo de ruido local originado por transformaciones unitarias aleatorias que pueden presentar correlaciones temporales, es decir, \emph{memoria} entre aplicaciones sucesivas \cite{mandal2023}. Los autores identificaron determinadas transformaciones de Pauli para las que la probabilidad de éxito permanece invariante al variar el número de qubits afectados, aun en presencia de correlaciones temporales. En particular, los casos basados en $X$ y $Z$ presentan esta propiedad bajo las condiciones del estudio, mientras que el caso basado en $Y$ exhibe una dependencia con la paridad del número de posiciones ruidosas. Esta invariancia no significa que la búsqueda sea, en general, inmune a tales errores: se refiere a una propiedad concreta de su modelo y del parámetro que se modifica.
+
+En conjunto, ambos trabajos matizan los análisis basados exclusivamente en errores independientes e idénticos: la correlación temporal, la parte del sistema afectada y la simetría del algoritmo pueden cambiar cualitativamente el comportamiento observado \cite{reitzner2019,mandal2023}.
+
 \subsection{Comparación de implementaciones y modelos de ruido}
 
 Ijaz y Faryad estudiaron en 2023 algoritmos de búsqueda de Grover y estimación de fase formulados mediante \emph{quantum singular value transformation} (QSVT), comparándolos con las implementaciones convencionales. Consideraron canales \emph{bit-flip}, \emph{phase-flip}, \emph{bit-phase-flip} y despolarizantes, y examinaron circuitos de pocos qubits \cite{ijaz2023}.
 
 Los autores observaron que la formulación basada en QSVT presentaba, en las configuraciones examinadas, una sensibilidad al ruido mayor que la implementación convencional. Identificaron el incremento del número de puertas y de la profundidad como factores relevantes. Este resultado pone de manifiesto que dos construcciones algorítmicamente equivalentes en condiciones ideales pueden mostrar distinta robustez cuando cambia su coste de implementación.
 
+\subsection{Calibración y comparación de emuladores cuánticos}
+
+Bravo-Montes y colaboradores presentaron en 2024 una metodología para seleccionar y ajustar modelos de ruido en entornos de emulación, contrastando sus resultados con un procesador cuántico físico \cite{bravomontes2024}. Utilizaron como referencia el dispositivo superconductor \texttt{ibm\_perth}, de siete qubits, y compararon Qaptiva y Qiskit mediante tres configuraciones de ruido por plataforma: despolarización, relajación o decoherencia térmica y una combinación de ambas. En Qaptiva, la relajación se representó con un modelo de Lindblad; en Qiskit se empleó el correspondiente modelo de relajación térmica. Los parámetros se ajustaron a partir de la información de calibración del dispositivo de referencia.
+
+La batería de pruebas incluyó circuitos de distintas anchuras y profundidades, entre ellos una implementación de Grover de dos qubits, identificada como \texttt{grover\_n2}. Para este circuito se realizaron 40 ejecuciones, de 8192 mediciones cada una. La investigación no se centró en optimizar las iteraciones de Grover, sino en comparar la precisión de los emuladores al reproducir los resultados de un dispositivo físico. En las condiciones examinadas, los modelos que combinaban despolarización con relajación ofrecieron generalmente una correspondencia más próxima a la referencia que los modelos considerados por separado \cite{bravomontes2024}.
+
+La menor desviación relativa comunicada fue del 0,686\,\%, obtenida para el circuito \texttt{cat\_state\_n4}, no para Grover. En la comparación final de fidelidad, Qaptiva mostró menores desviaciones que Qiskit para los circuitos y calibraciones seleccionados; este resultado no establece una superioridad universal de una plataforma sobre la otra. Su principal aportación al análisis de Grover bajo ruido es metodológica: para obtener comparaciones reproducibles es necesario definir el canal, calibrar sus parámetros y controlar la arquitectura y el coste del circuito, evitando interpretar valores nominalmente iguales como errores necesariamente equivalentes \cite{bravomontes2024}.
+
 \subsection{Validación experimental y mitigación de errores}
+
+Kumar, Kumar y Singh presentaron en 2022 una técnica de mitigación de errores de medida aplicada a Grover con circuitos de hasta cuatro qubits \cite{kumar2022}. Su análisis muestra que parte de la desviación entre las frecuencias ideales y las registradas en un dispositivo real puede tratarse mediante calibración y procesamiento estadístico de las mediciones, sin que ello equivalga a corregir los errores internos de las puertas.
+
+En otro estudio, publicado en 2023, los mismos autores analizaron implementaciones de Grover de dos a cinco qubits y compararon la precisión teórica y la obtenida en dispositivos físicos, junto con el número de puertas, la profundidad y los tiempos de ejecución. Las diferencias aumentaron en varias de las configuraciones más grandes, lo que respalda la necesidad de describir los recursos concretos del circuito al interpretar la degradación, en vez de atribuirla solamente al número de qubits \cite{kumar2023}. Estas mediciones de pequeñas instancias no constituyen por sí solas una demostración del comportamiento asintótico de la ventaja cuántica.
+
 
 Pokharel y Lidar publicaron en 2024 una demostración de búsqueda de Grover con hasta cinco qubits de búsqueda en dos plataformas de IBM. El trabajo empleó secuencias de desacoplo dinámico para suprimir errores, además de mitigación de errores de medida, y comunicó probabilidades de éxito superiores a referencias clásicas bajo las condiciones estudiadas. Los autores señalaron que la mitigación de medida por sí sola no bastaba para alcanzar esos resultados en los casos más exigentes \cite{pokharel2024}.
 
@@ -151,9 +204,42 @@ El coste exacto depende de si se incluyen la preparación, la verificación y ot
 
 En los modelos con ruido acumulativo, el aumento de iteraciones combina dos efectos: la amplificación ideal favorece inicialmente el estado objetivo, mientras que los canales de error reducen su peso o alteran la interferencia. En consecuencia, el máximo de probabilidad puede desplazarse respecto al primer máximo ideal, aunque el grado y la dirección del desplazamiento dependen del canal empleado, de su intensidad y de la localización de los errores \cite{cohn2016,khan2026}.
 
+\subsection{Éxito por ejecución, repetición y momento de parada}
+
+Es preciso distinguir entre una probabilidad de éxito por ejecución $P_{\mathrm{exito}}(r)$ y el coste de obtener un resultado correcto con una fiabilidad objetivo. Si los intentos son independientes y cada uno tiene probabilidad $P_{\mathrm{exito}}(r)$, la probabilidad de que al menos uno de $s$ intentos tenga éxito es
+
+\begin{equation}
+    P_{\geq 1}(s,r)=1-\bigl(1-P_{\mathrm{exito}}(r)\bigr)^s.
+    \label{eq:repeticiones}
+\end{equation}
+
+Por consiguiente, la elección de $r$ puede cambiar si la métrica es la probabilidad tras una sola ejecución, el número esperado de consultas hasta una solución o el tiempo total necesario para lograr una confianza dada. Las constantes de preparación, transpilación, medida y verificación son relevantes para los tiempos, aunque no formen parte de la complejidad ideal en consultas \cite{boyer1998,cohn2016}.
+
+A su vez, los errores de lectura obligan a separar la \emph{probabilidad de que el estado cuántico corresponda al objetivo} de la \emph{probabilidad de registrar la cadena correcta}. Una coincidencia clásica al final de una ejecución puede proceder tanto del estado objetivo correctamente leído como de un estado incorrecto cuya lectura se ha alterado. Por tanto, la comparación entre criterios de parada requiere fijar qué magnitud se estima y bajo qué modelo de medida \cite{kumar2022,pokharel2024}.
+
+Los límites para oráculos defectuosos indican que la elección de un mejor punto de parada no siempre recupera la ventaja cuadrática: cuando el propio modelo de fallos impone una cota inferior de orden $\Omega(N)$, ninguna reducción local de iteraciones elimina ese límite \cite{regev2008}. En cambio, los resultados con desfase localizado muestran que pueden existir regímenes menos restrictivos en los que todavía se conserva una mejora asintótica \cite{reitzner2019}. De este modo, la literatura aconseja relacionar los máximos de las curvas de éxito con el coste de recursos y con las hipótesis precisas del canal, sin extrapolar conclusiones entre modelos.
+
+\section{Métodos de emulación y coste computacional}
+
+La simulación clásica de circuitos cuánticos permite realizar experimentos reproducibles, pero su coste depende de la representación interna utilizada. Para un registro puro de $n$ qubits, una representación completa por vector de estado requiere $2^n$ amplitudes complejas. Para representar mediante matriz de densidad un estado arbitrario, se necesitan $2^n\times2^n=4^n$ entradas complejas. En almacenamiento denso de doble precisión compleja, esto corresponde, respectivamente, a un orden de $16\cdot2^n$ y $16\cdot4^n$ bytes, sin contar estructuras auxiliares. El crecimiento de estas cantidades condiciona la escala abordable de los experimentos con canales de ruido \cite{qiskitaer}.
+
+La matriz de densidad permite aplicar directamente canales cuánticos generales y seguir la evolución de estados mezclados. En cambio, la simulación mediante vectores de estado puede representar ciertos errores mediante el muestreo de realizaciones estocásticas del canal; la reconstrucción de una distribución exige entonces suficientes trayectorias o ejecuciones. Estas estrategias pueden dar distribuciones compatibles cuando representan el mismo canal, pero difieren en coste y en fluctuación estadística. Qiskit Aer incorpora ambas posibilidades y métodos alternativos, como estados producto matricial (MPS), cuyo rendimiento depende de la estructura del circuito y del entrelazamiento generado \cite{qiskitaer}.
+
+Los métodos de estabilizadores son especialmente eficientes para circuitos y canales restringidos a operaciones de Clifford, pero no proporcionan por sí solos una solución general y eficiente para todos los circuitos con operaciones multicontroladas. De forma similar, las aproximaciones por redes tensoriales no eliminan universalmente el crecimiento de recursos: su coste puede aumentar de manera acusada con el entrelazamiento y la conectividad del circuito. La selección del simulador debe atender a la estructura de puertas, al modelo de ruido y a la exactitud necesaria \cite{qiskitaer}.
+
+En el estudio de Grover deben distinguirse, además, las métricas del \emph{circuito lógico} (número de qubits, profundidad, puertas y consultas al oráculo), las del \emph{muestreo} (número de mediciones y precisión estadística) y las de \emph{ejecución clásica} (tiempo de construcción, tiempo de emulación y memoria). Un incremento de tiempo al cambiar de método de simulación no constituye automáticamente una medida directa de la fragilidad física del algoritmo. Por otra parte, comparar dos niveles de ruido sin controlar la descomposición de puertas y la configuración del simulador puede introducir factores de confusión. Las comparaciones metodológicas de emuladores y modelos calibrados subrayan la importancia de documentar estas elecciones \cite{bravomontes2024,qiskitaer}.
+
 \section{Síntesis del estado del arte}
 
-\begin{table}[htbp]
+En conjunto, la literatura establece que la robustez de Grover no puede caracterizarse únicamente mediante la intensidad nominal del ruido. También son relevantes su naturaleza física o matemática, la granularidad de aplicación, la profundidad y composición del circuito, el tamaño del espacio de búsqueda y el criterio utilizado para valorar el rendimiento.
+
+Existe evidencia teórica de que el ruido acumulativo puede adelantar el máximo útil de probabilidad y, bajo determinados modelos, comprometer la ventaja en consultas de la búsqueda cuántica \cite{shenvi2003,regev2008,cohn2016,khan2026}. Sin embargo, el desfase localizado y algunas configuraciones de ruido con memoria presentan regímenes o simetrías que permiten una mayor robustez de la que sugeriría un análisis global uniforme \cite{reitzner2019,mandal2023}. Las investigaciones con distintos canales y plataformas muestran que no debe extrapolarse sin comprobación un resultado de un modelo global a un circuito con errores locales, ni una conclusión de simulación a un dispositivo real \cite{ijaz2023,kumar2023,abughanem2025}.
+
+Los estudios comparativos de emuladores añaden una cautela metodológica: dos configuraciones denominadas «despolarizantes» pueden no describir el mismo canal si difieren sus convenciones, los lugares de aplicación o las correlaciones consideradas. El ajuste frente a resultados de hardware real ofrece una vía para evaluar la fidelidad de la modelización, aunque sus conclusiones siguen ligadas al dispositivo y a los circuitos utilizados \cite{bravomontes2024}.
+
+La tendencia reciente combina, por tanto, cuatro objetivos complementarios: caracterizar con precisión el deterioro producido por cada canal, identificar límites asintóticos y regímenes de robustez, seleccionar estrategias de parada apropiadas al criterio de éxito y desarrollar procedimientos de supresión o mitigación que permitan conservar una probabilidad útil \cite{regev2008,reitzner2019,kumar2022,pokharel2024,leng2025,khan2026}. Las métricas de tiempo y memoria completan este análisis porque condicionan qué escalas pueden investigarse por emulación, pero no sustituyen a la probabilidad de éxito ni a la complejidad de consultas \cite{qiskitaer}.
+
+\begin{table}[H]
 \centering
 \small
 \renewcommand{\arraystretch}{1.18}
@@ -163,27 +249,32 @@ En los modelos con ruido acumulativo, el aumento de iteraciones combina dos efec
 \midrule
 Análisis ideal & Probabilidad y complejidad de consultas conocidas analíticamente \cite{grover1996,boyer1998}. & La complejidad de consultas no mide directamente el coste físico ni el de la emulación. \\
 \addlinespace
+Oráculo defectuoso & Error aleatorio de fase y pérdida de ventaja con oráculos defectuosos \cite{shenvi2003,regev2008}. & Las cotas asintóticas corresponden a modelos de oráculo específicos. \\
+\addlinespace
 Perturbaciones y decoherencia & Estudio de robustez y amortiguamiento de la probabilidad bajo errores \cite{pablonorman1999,salas2008}. & Los umbrales dependen del modelo y del lugar donde se introduce el ruido. \\
 \addlinespace
 Despolarización & Comparación entre canales globales y locales y análisis del punto de parada \cite{cohn2016}. & Las expresiones analíticas suelen presuponer una colocación concreta del canal. \\
 \addlinespace
-Implementaciones alternativas & Comparación de Grover convencional y QSVT bajo varios canales \cite{ijaz2023}. & Número de puertas y profundidad afectan a la sensibilidad al error. \\
+Desfase y memoria & Ruido localizado y condiciones de invariancia para canales correlacionados \cite{reitzner2019,mandal2023}. & La localización y la estructura de correlaciones alteran los umbrales de tolerancia. \\
 \addlinespace
-Hardware y mitigación & Demostraciones experimentales y estrategias de supresión y mitigación \cite{pokharel2024,abughanem2025}. & La simulación no representa necesariamente todo el ruido físico real. \\
+Variantes de Grover & Comparación de Grover convencional y QSVT bajo varios canales \cite{ijaz2023}. & Número de puertas y profundidad afectan a la sensibilidad al error. \\
+\addlinespace
+Hardware y mitigación & Estudios de lectura, exactitud física y supresión de errores \cite{kumar2022,kumar2023,pokharel2024,abughanem2025}. & Corregir mediciones no recupera coherencias perdidas durante el cálculo. \\
+\addlinespace
+Emulación y calibración & Comparación de Qiskit y Qaptiva mediante canales calibrados frente a un procesador real, incluyendo un circuito de Grover \cite{bravomontes2024}. & La equivalencia entre modelos exige comprobar la parametrización, las correlaciones y las condiciones de ejecución. \\
 \addlinespace
 Optimización bajo ruido & Métodos tolerantes al ruido y análisis del coste y del número de iteraciones \cite{leng2025,khan2026}. & Los resultados dependen del criterio de rendimiento y de las hipótesis sobre el ruido. \\
+\addlinespace
+Coste de emulación & Comparación de vectores, matrices de densidad y otras estrategias numéricas \cite{qiskitaer}. & El método escogido afecta a memoria, tiempo y error estadístico. \\
 \bottomrule
 \end{tabular}
 \caption{Principales líneas de investigación sobre Grover en presencia de ruido.}
 \label{tab:resumen_literatura}
 \end{table}
 
-En conjunto, la literatura establece que la robustez de Grover no puede caracterizarse únicamente mediante la intensidad nominal del ruido. También son relevantes su naturaleza física o matemática, la granularidad de aplicación, la profundidad y composición del circuito, el tamaño del espacio de búsqueda y el criterio utilizado para valorar el rendimiento.
-
-Existe evidencia teórica de que el ruido acumulativo puede adelantar el máximo útil de probabilidad y, si es suficientemente intenso, comprometer la ventaja en consultas de la búsqueda cuántica \cite{cohn2016,khan2026}. Asimismo, las investigaciones con distintos canales y plataformas muestran que no debe extrapolarse sin comprobación un resultado obtenido con un modelo global a un circuito con errores locales, ni una conclusión de simulación a un dispositivo real \cite{ijaz2023,abughanem2025}.
-
-La tendencia reciente combina, por tanto, tres objetivos complementarios: caracterizar con precisión el deterioro producido por cada canal, seleccionar estrategias de ejecución adecuadas a las condiciones de ruido y desarrollar procedimientos de supresión o mitigación que permitan conservar una probabilidad de éxito útil \cite{pokharel2024,leng2025,khan2026}.
-
+\begingroup
+\small
+\setlength{\parskip}{0pt}
 \begin{thebibliography}{99}
 \bibitem{grover1996}
 L.~K. Grover, ``A fast quantum mechanical algorithm for database search'', en \emph{Proceedings of the 28th Annual ACM Symposium on Theory of Computing}, pp.~212--219, 1996. DOI: \href{https://doi.org/10.1145/237814.237866}{10.1145/237814.237866}.
@@ -194,17 +285,38 @@ M.~Boyer, G.~Brassard, P.~H\o yer y A.~Tapp, ``Tight bounds on quantum searching
 \bibitem{pablonorman1999}
 B.~Pablo-Norman y M.~Ruiz-Altaba, ``Noise in Grover's quantum search algorithm'', \emph{Physical Review A}, vol.~61, art.~012301, publicado en diciembre de 1999. DOI: \href{https://doi.org/10.1103/PhysRevA.61.012301}{10.1103/PhysRevA.61.012301}.
 
+\bibitem{shenvi2003}
+N.~Shenvi, K.~R. Brown y K.~B. Whaley, ``Effects of a random noisy oracle on search algorithm complexity'', \emph{Physical Review A}, vol.~68, art.~052313, 2003. DOI: \href{https://doi.org/10.1103/PhysRevA.68.052313}{10.1103/PhysRevA.68.052313}.
+
+\bibitem{regev2008}
+O.~Regev y L.~Schiff, ``Impossibility of a quantum speed-up with a faulty oracle'', en \emph{Automata, Languages and Programming (ICALP 2008)}, LNCS, vol.~5125, 2008. DOI: \href{https://doi.org/10.1007/978-3-540-70575-8_63}{10.1007/978-3-540-70575-8\_63}.
+
 \bibitem{salas2008}
 P.~J. Salas, ``Noise effect on Grover algorithm'', \emph{The European Physical Journal D}, vol.~46, pp.~365--373, 2008. DOI: \href{https://doi.org/10.1140/epjd/e2007-00295-1}{10.1140/epjd/e2007-00295-1}.
 
 \bibitem{cohn2016}
 I.~Cohn, A.~L. Fonseca de Oliveira, E.~Buksman y J.~García López de Lacalle, ``Grover's search with local and total depolarizing channel errors: Complexity analysis'', \emph{International Journal of Quantum Information}, vol.~14, n.o~2, art.~1650009, 2016. DOI: \href{https://doi.org/10.1142/S021974991650009X}{10.1142/S021974991650009X}.
 
+\bibitem{reitzner2019}
+D.~Reitzner y M.~Hillery, ``Grover search under localized dephasing'', \emph{Physical Review A}, vol.~99, art.~012339, 2019. DOI: \href{https://doi.org/10.1103/PhysRevA.99.012339}{10.1103/PhysRevA.99.012339}.
+
+\bibitem{kumar2022}
+T.~Kumar, D.~Kumar y G.~Singh, ``Error mitigation of Grover's quantum search algorithm'', \emph{Indian Journal of Pure \& Applied Physics}, vol.~60, n.o~8, pp.~644--649, 2022. DOI: \href{https://doi.org/10.56042/ijpap.v60i8.63718}{10.56042/ijpap.v60i8.63718}.
+
+\bibitem{mandal2023}
+S.~P. Mandal, A.~Ghoshal, C.~Srivastava y U.~Sen, ``Invariance of success probability in Grover's quantum search under local noise with memory'', \emph{Physical Review A}, vol.~107, art.~022427, 2023. DOI: \href{https://doi.org/10.1103/PhysRevA.107.022427}{10.1103/PhysRevA.107.022427}.
+
+\bibitem{kumar2023}
+T.~Kumar, D.~Kumar y G.~Singh, ``Noise analysis of Grover's quantum search algorithm'', \emph{Indian Journal of Pure \& Applied Physics}, vol.~61, n.o~5, pp.~355--365, 2023. DOI: \href{https://doi.org/10.56042/ijpap.v61i5.69090}{10.56042/ijpap.v61i5.69090}.
+
 \bibitem{ijaz2023}
 M.~A. Ijaz y M.~Faryad, ``Noise analysis of Grover and phase estimation algorithms implemented as quantum singular value transformations for a small number of noisy qubits'', \emph{Scientific Reports}, vol.~13, art.~20144, 2023. DOI: \href{https://doi.org/10.1038/s41598-023-47246-x}{10.1038/s41598-023-47246-x}.
 
 \bibitem{pokharel2024}
 B.~Pokharel y D.~A. Lidar, ``Better-than-classical Grover search via quantum error detection and suppression'', \emph{npj Quantum Information}, vol.~10, art.~23, 2024. DOI: \href{https://doi.org/10.1038/s41534-023-00794-6}{10.1038/s41534-023-00794-6}.
+
+\bibitem{bravomontes2024}
+J.~A. Bravo-Montes, M.~Bastante, G.~Botella, A.~del Barrio y F.~García-Herrero, ``A methodology to select and adjust quantum noise models through emulators: benchmarking against real backends'', \emph{EPJ Quantum Technology}, vol.~11, art.~71, 2024. DOI: \href{https://doi.org/10.1140/epjqt/s40507-024-00284-4}{10.1140/epjqt/s40507-024-00284-4}.
 
 \bibitem{abughanem2025}
 M.~AbuGhanem, ``Characterizing Grover search algorithm on large-scale superconducting quantum computers'', \emph{Scientific Reports}, vol.~15, art.~1281, 2025. DOI: \href{https://doi.org/10.1038/s41598-024-80188-6}{10.1038/s41598-024-80188-6}.
@@ -214,6 +326,9 @@ J.~Leng, F.~Yang y X.-B.~Wang, ``Noise-tolerant Grover's algorithm via success-p
 
 \bibitem{khan2026}
 I.~T.~B. Khan y M.~Faryad, ``Loss of the quadratic speedup in Grover search under local and coherent noise'', \emph{arXiv}, prepublicación arXiv:2611.16398, 12 de noviembre de 2026. \url{https://arxiv.org/abs/2611.16398}. \emph{Prepublicación, sin revisión por pares verificada}.
+\bibitem{qiskitaer}
+Qiskit Development Team, ``AerSimulator: simulation methods and backend options'', \emph{Qiskit Aer Documentation}, documentación técnica de referencia (consulta: noviembre de 2026). \url{https://qiskit.github.io/qiskit-aer/stubs/qiskit_aer.AerSimulator.html}.
 \end{thebibliography}
+\endgroup
 
 \end{document}

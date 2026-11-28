@@ -1,0 +1,213 @@
+% Fragmento de Anexo A. Requiere: spanish babel, geometry, longtable, booktabs, pgfgantt, pdflscape, xcolor, hyperref.
+\begin{landscape}
+\section*{Anexo A. Seguimiento del proyecto fin de carrera}
+
+\subsection*{A.1. Planificación inicial (propuesta)}
+
+\noindent\small Calendario de referencia; cada marca de la segunda fila indica el lunes de la semana (día del mes). Las horas estimadas de cada actividad aparecen entre corchetes junto a la tarea.\par\medskip
+
+\begin{center}
+\setlength{\fboxsep}{0pt}
+\begin{ganttchart}[
+x unit=0.80cm, y unit chart=0.47cm,
+hgrid, vgrid={*{1}{draw=black!12}},
+title/.append style={fill=navy!6,draw=navy!15},
+title label font=\scriptsize\bfseries,
+bar height=0.58, group height=0.28,
+bar label font=\fontsize{7.8}{8.5}\selectfont,
+group label font=\fontsize{8.0}{8.5}\selectfont\bfseries,
+bar label node/.append style={text width=7.85cm,align=right},
+group label node/.append style={text width=7.85cm,align=right},
+group/.append style={fill=navy!38,draw=navy!65},
+progress label text={},
+]{1}{21}
+\gantttitle{Octubre 2026}{4}
+\gantttitle{Noviembre 2026}{5}
+\gantttitle{Diciembre 2026}{4}
+\gantttitle{Enero 2027}{4}
+\gantttitle{Febrero 2027}{4}
+\\
+\gantttitlelist{05,12,19,26,02,09,16,23,30,07,14,21,28,04,11,18,25,01,08,15,22}{1}\\
+\ganttgroup{F1 · Investigación y delimitación}{1}{16}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Definición del alcance y las métricas {\color{navy!60}\tiny [8 h]}}{1}{6}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Fundamentos: Grover, oráculo y difusor {\color{navy!60}\tiny [10 h]}}{1}{8}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Revisión bibliográfica y estado del arte {\color{navy!60}\tiny [18 h]}}{2}{15}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Hipótesis y protocolo experimental {\color{navy!60}\tiny [4 h]}}{10}{16}\\
+\ganttgroup{F2 · Entorno y prototipos}{4}{11}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Preparación de Python y Qiskit Aer {\color{navy!60}\tiny [6 h]}}{4}{8}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Implementación ideal de Grover (2 qubits) {\color{navy!60}\tiny [8 h]}}{5}{8}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Primer modelo de ruido despolarizante {\color{navy!60}\tiny [7 h]}}{6}{8}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Errores de lectura y combinación de ruidos {\color{navy!60}\tiny [10 h]}}{6}{8}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Validación y documentación de modelos {\color{navy!60}\tiny [4 h]}}{7}{11}\\
+\ganttgroup{F3 · Diseño del banco de pruebas}{10}{21}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Oráculo y difusor generalizados a n qubits {\color{navy!60}\tiny [16 h]}}{10}{14}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Parámetros del banco: n, ruido e iteraciones {\color{navy!60}\tiny [10 h]}}{11}{16}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Modelos de ruido y comprobaciones de canales {\color{navy!60}\tiny [10 h]}}{14}{19}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Automatización de pruebas y registro de datos {\color{navy!60}\tiny [12 h]}}{15}{20}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Medición de tiempo, memoria y complejidad {\color{navy!60}\tiny [10 h]}}{18}{21}\\
+\ganttgroup{F4 · Campaña experimental}{19}{21}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Líneas base ideales con distintos tamaños {\color{navy!60}\tiny [15 h]}}{19}{21}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Barridos de intensidad e iteraciones {\color{navy!60}\tiny [28 h]}}{21}{21}\\
+\ganttgroup{F6 · Documentación, tutorías y defensa}{6}{21}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Redacción progresiva de la memoria {\color{navy!60}\tiny [16 h]}}{6}{21}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Tutorías, revisiones y trazabilidad {\color{navy!60}\tiny [7 h]}}{6}{21}
+\end{ganttchart}
+\end{center}
+\begin{center}\small\textbf{Figura A.1: Planificación inicial (octubre de 2026 -- febrero de 2027).}\end{center}
+
+\end{landscape}
+
+\begin{landscape}
+
+\subsection*{A.1. Planificación inicial (propuesta) --- continuación}
+
+\noindent\small Las curvas de éxito, el análisis comparativo y la repetibilidad se priorizan en febrero--marzo. Abril--junio se reservan para ampliación, evaluación detallada y memoria. La entrega y defensa están previstas en julio.\par\medskip
+
+\begin{center}
+\setlength{\fboxsep}{0pt}
+\begin{ganttchart}[
+x unit=0.77cm, y unit chart=0.47cm,
+hgrid, vgrid={*{1}{draw=black!12}},
+title/.append style={fill=navy!6,draw=navy!15},
+title label font=\scriptsize\bfseries,
+bar height=0.58, group height=0.28,
+bar label font=\fontsize{7.8}{8.5}\selectfont,
+group label font=\fontsize{8.0}{8.5}\selectfont\bfseries,
+bar label node/.append style={text width=7.85cm,align=right},
+group label node/.append style={text width=7.85cm,align=right},
+group/.append style={fill=navy!38,draw=navy!65},
+progress label text={},
+]{1}{22}
+\gantttitle{Marzo 2027}{5}
+\gantttitle{Abril 2027}{4}
+\gantttitle{Mayo 2027}{5}
+\gantttitle{Junio 2027}{4}
+\gantttitle{Julio 2027}{4}
+\\
+\gantttitlelist{01,08,15,22,29,05,12,19,26,03,10,17,24,31,07,14,21,28,05,12,19,26}{1}\\
+\ganttgroup{F4 · Campaña experimental}{1}{8}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Líneas base ideales con distintos tamaños {\color{navy!60}\tiny [15 h]}}{1}{1}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Barridos de intensidad e iteraciones {\color{navy!60}\tiny [28 h]}}{1}{4}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Repeticiones y variabilidad estadística {\color{navy!60}\tiny [12 h]}}{1}{4}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Primer análisis comparativo de resultados {\color{navy!60}\tiny [12 h]}}{3}{5}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Extensión de pruebas y robustez {\color{navy!60}\tiny [15 h]}}{5}{8}\\
+\ganttgroup{F5 · Análisis y validación}{3}{13}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Iteraciones óptimas y coste esperado {\color{navy!60}\tiny [16 h]}}{3}{7}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Comparación de tiempos y memoria {\color{navy!60}\tiny [12 h]}}{6}{10}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Gráficos finales, discusión y limitaciones {\color{navy!60}\tiny [14 h]}}{7}{13}\\
+\ganttgroup{F6 · Documentación, tutorías y defensa}{1}{22}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Redacción progresiva de la memoria {\color{navy!60}\tiny [16 h]}}{1}{14}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Tutorías, revisiones y trazabilidad {\color{navy!60}\tiny [7 h]}}{1}{16}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Memoria final, revisión y correcciones {\color{navy!60}\tiny [12 h]}}{9}{18}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Preparación, entrega y defensa {\color{navy!60}\tiny [8 h]}}{17}{22}
+\end{ganttchart}
+\end{center}
+\begin{center}\small\textbf{Figura A.2: Planificación inicial (marzo -- julio de 2027).}\end{center}
+
+\end{landscape}
+
+\begin{landscape}
+
+\subsection*{A.2. Seguimiento provisional (corte: 28/11/2026)}
+
+\noindent\small Barras coloreadas según el estado conocido al 28/11/2026; todas las posiciones horizontales siguen indicando \emph{fechas previstas}. No se representan horas realizadas ni fechas reales no verificadas.\par\medskip
+
+\begin{center}
+\setlength{\fboxsep}{0pt}
+\begin{ganttchart}[
+x unit=0.80cm, y unit chart=0.47cm,
+hgrid, vgrid={*{1}{draw=black!12}},
+title/.append style={fill=navy!6,draw=navy!15},
+title label font=\scriptsize\bfseries,
+bar height=0.58, group height=0.28,
+bar label font=\fontsize{7.8}{8.5}\selectfont,
+group label font=\fontsize{8.0}{8.5}\selectfont\bfseries,
+bar label node/.append style={text width=7.85cm,align=right},
+group label node/.append style={text width=7.85cm,align=right},
+group/.append style={fill=navy!38,draw=navy!65},
+progress label text={},
+]{1}{21}
+\gantttitle{Octubre 2026}{4}
+\gantttitle{Noviembre 2026}{5}
+\gantttitle{Diciembre 2026}{4}
+\gantttitle{Enero 2027}{4}
+\gantttitle{Febrero 2027}{4}
+\\
+\gantttitlelist{05,12,19,26,02,09,16,23,30,07,14,21,28,04,11,18,25,01,08,15,22}{1}\\
+\ganttgroup{F1 · Investigación y delimitación}{1}{16}\\
+\ganttbar[bar/.append style={fill=teal!73,draw=teal!95}]{Definición del alcance y las métricas {\color{navy!60}\tiny [8 h]}}{1}{6}\\
+\ganttbar[bar/.append style={fill=teal!73,draw=teal!95}]{Fundamentos: Grover, oráculo y difusor {\color{navy!60}\tiny [10 h]}}{1}{8}\\
+\ganttbar[bar/.append style={fill=amber!73,draw=amber!95}]{Revisión bibliográfica y estado del arte {\color{navy!60}\tiny [18 h]}}{2}{15}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Hipótesis y protocolo experimental {\color{navy!60}\tiny [4 h]}}{10}{16}\\
+\ganttgroup{F2 · Entorno y prototipos}{4}{11}\\
+\ganttbar[bar/.append style={fill=teal!73,draw=teal!95}]{Preparación de Python y Qiskit Aer {\color{navy!60}\tiny [6 h]}}{4}{8}\\
+\ganttbar[bar/.append style={fill=teal!73,draw=teal!95}]{Implementación ideal de Grover (2 qubits) {\color{navy!60}\tiny [8 h]}}{5}{8}\\
+\ganttbar[bar/.append style={fill=teal!73,draw=teal!95}]{Primer modelo de ruido despolarizante {\color{navy!60}\tiny [7 h]}}{6}{8}\\
+\ganttbar[bar/.append style={fill=teal!73,draw=teal!95}]{Errores de lectura y combinación de ruidos {\color{navy!60}\tiny [10 h]}}{6}{8}\\
+\ganttbar[bar/.append style={fill=amber!73,draw=amber!95}]{Validación y documentación de modelos {\color{navy!60}\tiny [4 h]}}{7}{11}\\
+\ganttgroup{F3 · Diseño del banco de pruebas}{10}{21}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Oráculo y difusor generalizados a n qubits {\color{navy!60}\tiny [16 h]}}{10}{14}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Parámetros del banco: n, ruido e iteraciones {\color{navy!60}\tiny [10 h]}}{11}{16}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Modelos de ruido y comprobaciones de canales {\color{navy!60}\tiny [10 h]}}{14}{19}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Automatización de pruebas y registro de datos {\color{navy!60}\tiny [12 h]}}{15}{20}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Medición de tiempo, memoria y complejidad {\color{navy!60}\tiny [10 h]}}{18}{21}\\
+\ganttgroup{F4 · Campaña experimental}{19}{21}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Líneas base ideales con distintos tamaños {\color{navy!60}\tiny [15 h]}}{19}{21}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Barridos de intensidad e iteraciones {\color{navy!60}\tiny [28 h]}}{21}{21}\\
+\ganttgroup{F6 · Documentación, tutorías y defensa}{6}{21}\\
+\ganttbar[bar/.append style={fill=amber!73,draw=amber!95}]{Redacción progresiva de la memoria {\color{navy!60}\tiny [16 h]}}{6}{21}\\
+\ganttbar[bar/.append style={fill=amber!73,draw=amber!95}]{Tutorías, revisiones y trazabilidad {\color{navy!60}\tiny [7 h]}}{6}{21}
+\end{ganttchart}
+\end{center}
+\begin{center}\small\textbf{Figura A.3: Seguimiento provisional (octubre de 2026 -- febrero de 2027).}\end{center}
+
+\end{landscape}
+
+\begin{landscape}
+
+\subsection*{A.2. Seguimiento provisional (corte: 28/11/2026) --- continuación}
+
+\noindent\small El trabajo futuro continúa en estado «Pendiente». La actualización de su estado se realizará conforme exista evidencia de ejecución.\par\medskip
+
+\begin{center}
+\setlength{\fboxsep}{0pt}
+\begin{ganttchart}[
+x unit=0.77cm, y unit chart=0.47cm,
+hgrid, vgrid={*{1}{draw=black!12}},
+title/.append style={fill=navy!6,draw=navy!15},
+title label font=\scriptsize\bfseries,
+bar height=0.58, group height=0.28,
+bar label font=\fontsize{7.8}{8.5}\selectfont,
+group label font=\fontsize{8.0}{8.5}\selectfont\bfseries,
+bar label node/.append style={text width=7.85cm,align=right},
+group label node/.append style={text width=7.85cm,align=right},
+group/.append style={fill=navy!38,draw=navy!65},
+progress label text={},
+]{1}{22}
+\gantttitle{Marzo 2027}{5}
+\gantttitle{Abril 2027}{4}
+\gantttitle{Mayo 2027}{5}
+\gantttitle{Junio 2027}{4}
+\gantttitle{Julio 2027}{4}
+\\
+\gantttitlelist{01,08,15,22,29,05,12,19,26,03,10,17,24,31,07,14,21,28,05,12,19,26}{1}\\
+\ganttgroup{F4 · Campaña experimental}{1}{8}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Líneas base ideales con distintos tamaños {\color{navy!60}\tiny [15 h]}}{1}{1}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Barridos de intensidad e iteraciones {\color{navy!60}\tiny [28 h]}}{1}{4}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Repeticiones y variabilidad estadística {\color{navy!60}\tiny [12 h]}}{1}{4}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Primer análisis comparativo de resultados {\color{navy!60}\tiny [12 h]}}{3}{5}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Extensión de pruebas y robustez {\color{navy!60}\tiny [15 h]}}{5}{8}\\
+\ganttgroup{F5 · Análisis y validación}{3}{13}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Iteraciones óptimas y coste esperado {\color{navy!60}\tiny [16 h]}}{3}{7}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Comparación de tiempos y memoria {\color{navy!60}\tiny [12 h]}}{6}{10}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Gráficos finales, discusión y limitaciones {\color{navy!60}\tiny [14 h]}}{7}{13}\\
+\ganttgroup{F6 · Documentación, tutorías y defensa}{1}{22}\\
+\ganttbar[bar/.append style={fill=amber!73,draw=amber!95}]{Redacción progresiva de la memoria {\color{navy!60}\tiny [16 h]}}{1}{14}\\
+\ganttbar[bar/.append style={fill=amber!73,draw=amber!95}]{Tutorías, revisiones y trazabilidad {\color{navy!60}\tiny [7 h]}}{1}{16}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Memoria final, revisión y correcciones {\color{navy!60}\tiny [12 h]}}{9}{18}\\
+\ganttbar[bar/.append style={fill=blue!73,draw=blue!95}]{Preparación, entrega y defensa {\color{navy!60}\tiny [8 h]}}{17}{22}
+\end{ganttchart}
+\end{center}
+\begin{center}\small\textbf{Figura A.4: Seguimiento provisional (marzo -- julio de 2027).}\end{center}
+
+\end{landscape}
